@@ -4,6 +4,17 @@ All notable changes to **vibe-chaperone** will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-29
+
+### Added
+- **Complete 8-skill SDLC architecture (PR #7):** Replaced the 4 `v0.1.0` skill files with 2 onboarding entry points (`00-setup-new-game.md`, `00-adopt-existing-game.md`) and 6 numbered SDLC phase skills (`01-planning.md` through `06-maintenance.md`), each with standardized `## Metadata` (`Phase`, `Triggers`, `Exit Gate`).
+- **SDLC skill schema validation & routing table (PR #8):** Upgraded `.lune/sync-ai.luau` to validate required metadata and `## Steps` in both sync and `--check` modes, escape table pipes, and compile a structured `## SDLC Skill Routing` table into all 4 AI adapters.
+- **Tighter Gate 4 & mechanic scaffold (PR #9):** Upgraded `.lune/check.luau` with a comment/string-aware scanner banning `game:GetService`, `Instance.new`, `script.Parent`, and `workspace`/`Workspace` in `src/shared/logic/`, banning deprecated bare `wait()`/`spawn()`/`delay()` in `src/`, and blocking stray `.env` secret files; added `lune run new-mechanic <Name>` with overwrite protection and `--dry-run`.
+- **SDLC & IMRaD documentation (PR #10):** Added `docs/SDLC_WORKFLOW.md` (Mermaid cycle diagram, 8-skill matrix, and IMRaD design rationale), updated `docs/START_HERE.md` and `docs/ARCHITECTURE.md`, and upgraded the flagship `README.md` with dual new/existing-game copy-paste prompts.
+
+### Changed
+- Strengthened `.ai/rules.md` with mobile-first controls, `workspace`/`Instance.new` pure-logic boundaries, explicit never-bypass-guardrails rules, and `00`–`06` SDLC routing.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

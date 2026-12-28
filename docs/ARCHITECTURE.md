@@ -26,8 +26,8 @@ default.project.json
 
 Outside `src/`:
 - `tests/*.spec.luau` — Pure-Luau unit tests discovered automatically by `.lune/test.luau`.
-- `.lune/` — Pure-Lune dev CLI (`doctor`, `init`, `sync-ai`, `test`, `check`, plus shared `.lune/lib/terminal.luau`).
-- `.ai/` — Canonical AI rules (`.ai/rules.md`) and modular skills (`.ai/skills/*.md`).
+- `.lune/` — Pure-Lune dev CLI (`doctor`, `init`, `new-mechanic`, `sync-ai`, `test`, `check`, plus shared `.lune/lib/terminal.luau`).
+- `.ai/` — Canonical AI rules (`.ai/rules.md`) and 8 numbered SDLC skills (`.ai/skills/00-*` through `06-*`).
 - `.github/workflows/ci.yml` — Runs `lune run doctor` and `lune run check` on both `ubuntu-latest` and `windows-latest`.
 
 ## Server Authority & Pure-Logic Boundary
@@ -51,8 +51,8 @@ The included starter shop demonstrates how every mechanic should be structured:
 | 1. Formatting | `stylua --check src tests .lune` | Consistent tabs, quotes, width, and Unix LF endings across all Luau code. |
 | 2. Linting | `selene src tests` | Roblox-specific lint checks (scoped to `src/` and `tests/` so Roblox globals do not clash with Lune's `@lune/*` scripts in `.lune/`). |
 | 3. Strict Types | `rojo sourcemap` + `luau-lsp analyze` | Static strict type checking across `src/` with Roblox type definitions auto-cached in `.luau-lsp/globalTypes.d.luau`. |
-| 4. Architecture | Pure-Lune scanner in `.lune/check.luau` | Bans `game:GetService` in `src/shared/logic/` (stripping comments first to prevent false positives), requires `--!strict` on line 1 of every `.luau` file in `src/`, `tests/`, and `.lune/`, and bans `.rbxl`/`.rbxlx` files in the repo. |
-| 5. AI Rule Sync | `lune run sync-ai --check` | Byte-exact check confirming all 4 generated AI instruction files match `.ai/`. |
+| 4. Architecture | Comment/string-aware scanner in `.lune/check.luau` | Strips comments and string literals first to avoid false positives, then bans `game:GetService`, `Instance.new`, `script.Parent`, and `workspace`/`Workspace` in `src/shared/logic/`, requires `--!strict` on line 1 across `src/`, `tests/`, and `.lune/`, bans deprecated bare `wait()`/`spawn()`/`delay()` in `src/`, and blocks `.rbxl`/`.rbxlx`/`.env` files (allowing `.env.example`). |
+| 5. AI Rule Sync | `lune run sync-ai --check` | Validates every `.ai/skills/*.md` file's SDLC metadata (`# Title`, 1-line summary, `Phase`, `Triggers`, `Exit Gate`, `## Steps`) and performs a byte-exact check confirming all 4 generated adapters match `.ai/`. |
 | 6. Unit Tests | `lune run test` | Discovers and runs every `tests/*.spec.luau` suite in pure Lune. |
 | 7. Rojo Build | `rojo build -o build.rbxl` | Confirms the Rojo project tree builds cleanly, then deletes the temporary `.rbxl` file immediately. |
 
@@ -60,13 +60,20 @@ The included starter shop demonstrates how every mechanic should be structured:
 
 Different AI coding assistants look for instructions in different file paths. Editing four files by hand guarantees drift.
 
-`lune run sync-ai` reads `.ai/rules.md` and extracts each skill's title and summary from `.ai/skills/*.md` (sorted deterministically), then compiles:
+`lune run sync-ai` reads `.ai/rules.md`, validates the required `## Metadata` (`Phase`, `Triggers`, `Exit Gate`) and `## Steps` sections in every `.ai/skills/*.md` file (sorted deterministically), escapes Markdown table pipes, and compiles an **`SDLC Skill Routing`** table into:
 - `AGENTS.md` (Codex, Antigravity, OpenCode, and AGENTS.md-aware tools)
 - `CLAUDE.md` (Claude Code)
 - `.cursor/rules/roblox-guardrails.mdc` (Cursor, with `alwaysApply: true` frontmatter)
 - `.github/copilot-instructions.md` (GitHub Copilot)
 
-Running `lune run sync-ai --check` (Gate 5) compares every target byte-for-byte against the compiled output and fails immediately if any file is missing, edited by hand, or saved with CRLF endings.
+Running `lune run sync-ai --check` (Gate 5) validates schemas first and compares every target byte-for-byte against the compiled output, failing immediately if any skill is incomplete or any adapter file is missing, edited by hand, or saved with CRLF endings.
+
+## Mechanic Scaffolding (`lune run new-mechanic`)
+
+To keep new mechanics aligned with Phases 3 & 4 without manual boilerplate, `lune run new-mechanic <PascalCaseName>` generates three formatted, `--!strict` starter files (refusing to overwrite existing files):
+- `src/shared/<Name>Config.luau` — shared tuning constants
+- `src/shared/logic/<Name>Logic.luau` — pure Luau validation module (zero Roblox runtime calls)
+- `tests/<Name>Logic.spec.luau` — pure-Lune unit tests covering happy paths and `NaN`/huge/negative/decimal/non-number edge cases
 
 ## Cross-Platform CI
 
