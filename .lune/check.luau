@@ -78,11 +78,115 @@ local function endsWith(text: string, suffix: string): boolean
 	return string.sub(text, -#suffix) == suffix
 end
 
-local function stripLuauComments(source: string): string
-	-- Remove block comments (--[[ ... ]]) first, then single-line comments (-- ...).
-	local withoutBlock = string.gsub(source, "%-%-%[(=*)%[.-%]%1%]", "")
-	local withoutLine = string.gsub(withoutBlock, "%-%-[^\n]*", "")
-	return withoutLine
+local function stripCommentsAndStrings(source: string): string
+	-- Character-by-character scanner that blanks out comments and string literals
+	-- while keeping newlines intact, preventing false positives in Gate 4 checks.
+	local out: { string } = {}
+	local len = #source
+	local i = 1
+
+	local function pushSpaces(fromIdx: number, toIdx: number)
+		for k = fromIdx, toIdx do
+			local ch = string.sub(source, k, k)
+			if ch == "\n" then
+				table.insert(out, "\n")
+			else
+				table.insert(out, " ")
+			end
+		end
+	end
+
+	local function matchLongBracket(startIdx: number): number?
+		if string.sub(source, startIdx, startIdx) ~= "[" then
+			return nil
+		end
+		local j = startIdx + 1
+		while j <= len and string.sub(source, j, j) == "=" do
+			j += 1
+		end
+		if j <= len and string.sub(source, j, j) == "[" then
+			return j - startIdx - 1 -- number of '=' signs
+		end
+		return nil
+	end
+
+	local function findLongBracketEnd(startAfterOpen: number, eqCount: number): number
+		local closer = "]" .. string.rep("=", eqCount) .. "]"
+		local closeStart, closeEnd = string.find(source, closer, startAfterOpen, true)
+		if closeStart and closeEnd then
+			return closeEnd
+		end
+		return len
+	end
+
+	while i <= len do
+		local ch = string.sub(source, i, i)
+		local nextCh = if i < len then string.sub(source, i + 1, i + 1) else ""
+
+		-- Comments (-- or --[=[...]=])
+		if ch == "-" and nextCh == "-" then
+			local eqCount = matchLongBracket(i + 2)
+			if eqCount ~= nil then
+				local openLen = eqCount + 2
+				local closeEnd = findLongBracketEnd(i + 2 + openLen, eqCount)
+				pushSpaces(i, closeEnd)
+				i = closeEnd + 1
+			else
+				local nl = string.find(source, "\n", i + 2, true)
+				local commentEnd = if nl then nl - 1 else len
+				pushSpaces(i, commentEnd)
+				i = commentEnd + 1
+			end
+			continue
+		end
+
+		-- Long bracket strings ([=[...]=])
+		if ch == "[" then
+			local eqCount = matchLongBracket(i)
+			if eqCount ~= nil then
+				local openLen = eqCount + 2
+				local closeEnd = findLongBracketEnd(i + openLen, eqCount)
+				pushSpaces(i, closeEnd)
+				i = closeEnd + 1
+				continue
+			end
+		end
+
+		-- Quoted strings ("...", '...', and backtick strings `...`)
+		if ch == '"' or ch == "'" or ch == "`" then
+			local quote = ch
+			table.insert(out, " ")
+			i += 1
+			while i <= len do
+				local strCh = string.sub(source, i, i)
+				if strCh == "\\" and i < len then
+					pushSpaces(i, i + 1)
+					i += 2
+				elseif strCh == quote then
+					table.insert(out, " ")
+					i += 1
+					break
+				elseif strCh == "\n" then
+					table.insert(out, "\n")
+					i += 1
+				else
+					table.insert(out, " ")
+					i += 1
+				end
+			end
+			continue
+		end
+
+		table.insert(out, ch)
+		i += 1
+	end
+
+	return table.concat(out)
+end
+
+local function baseName(path: string): string
+	local name = string.match(path, "([^/]+)$")
+	return name or path
 end
 
 local function getFirstLine(source: string): string
@@ -213,18 +317,42 @@ end
 do
 	local violations: { string } = {}
 
-	-- 4a: Pure-logic boundary (no game:GetService in src/shared/logic/)
+	-- 4a: Pure-logic boundary (no Roblox runtime dependencies in src/shared/logic/)
 	local logicFiles: { string } = {}
 	collectFiles("src/shared/logic", logicFiles, true)
 	for _, path in logicFiles do
 		if endsWith(path, ".luau") then
 			local content = fs.readFile(path)
-			local codeOnly = stripLuauComments(content)
+			local codeOnly = stripCommentsAndStrings(content)
 			if string.find(codeOnly, "game:GetService", 1, true) then
 				table.insert(
 					violations,
 					path
 						.. " calls game:GetService — keep src/shared/logic/ pure Luau so it can be unit-tested in Lune."
+				)
+			end
+			if string.find(codeOnly, "Instance%.new") then
+				table.insert(
+					violations,
+					path
+						.. " calls Instance.new — keep src/shared/logic/ pure Luau so it can be unit-tested in Lune."
+				)
+			end
+			if string.find(codeOnly, "script%.Parent") then
+				table.insert(
+					violations,
+					path
+						.. " references script.Parent — keep src/shared/logic/ free of Roblox hierarchy references."
+				)
+			end
+			if
+				string.find(codeOnly, "%f[%w_]workspace%f[^%w_]")
+				or string.find(codeOnly, "%f[%w_]Workspace%f[^%w_]")
+			then
+				table.insert(
+					violations,
+					path
+						.. " references workspace/Workspace — keep src/shared/logic/ pure Luau so it can be unit-tested in Lune."
 				)
 			end
 		end
@@ -244,15 +372,59 @@ do
 		end
 	end
 
-	-- 4c: No binary/XML Roblox Studio place files (.rbxl / .rbxlx) in the repo
+	-- 4c: No deprecated wait()/spawn()/delay() globals in src/
+	local srcFiles: { string } = {}
+	collectFiles("src", srcFiles, true)
+	for _, path in srcFiles do
+		if endsWith(path, ".luau") then
+			local codeOnly = stripCommentsAndStrings(fs.readFile(path))
+			local foundDeprecated: { [string]: boolean } = {}
+			for prefix, globalName in string.gmatch(codeOnly, "([%.:]?)%f[%w_](wait)%s*%(") do
+				if prefix == "" then
+					foundDeprecated[globalName] = true
+				end
+			end
+			for prefix, globalName in string.gmatch(codeOnly, "([%.:]?)%f[%w_](spawn)%s*%(") do
+				if prefix == "" then
+					foundDeprecated[globalName] = true
+				end
+			end
+			for prefix, globalName in string.gmatch(codeOnly, "([%.:]?)%f[%w_](delay)%s*%(") do
+				if prefix == "" then
+					foundDeprecated[globalName] = true
+				end
+			end
+			for _, globalName in { "wait", "spawn", "delay" } do
+				if foundDeprecated[globalName] then
+					table.insert(
+						violations,
+						string.format(
+							"%s calls deprecated %s() — use task.%s() instead.",
+							path,
+							globalName,
+							globalName
+						)
+					)
+				end
+			end
+		end
+	end
+
+	-- 4d: No Roblox Studio place files (.rbxl/.rbxlx) or secret .env files in the repo
 	local workspaceFiles: { string } = {}
 	collectFiles(".", workspaceFiles, true)
 	for _, path in workspaceFiles do
+		local name = baseName(path)
 		if endsWith(path, ".rbxl") or endsWith(path, ".rbxlx") then
 			table.insert(
 				violations,
 				path
 					.. " should not be stored in the repo — build places on demand with 'rojo build'."
+			)
+		elseif (name == ".env" or string.sub(name, 1, 5) == ".env.") and name ~= ".env.example" then
+			table.insert(
+				violations,
+				path .. " looks like a secret environment file — never store secrets in the repo."
 			)
 		end
 	end
