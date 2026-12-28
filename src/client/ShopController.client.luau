@@ -6,7 +6,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Shared = ReplicatedStorage:WaitForChild("Shared")
+ReplicatedStorage:WaitForChild("Shared")
+local Shared = ReplicatedStorage.Shared
 local Remotes = require(Shared.Remotes)
 local ShopCatalog = require(Shared.ShopCatalog)
 
@@ -39,12 +40,9 @@ end)
 
 local items = ShopCatalog.getAll()
 if ok and type(initialState) == "table" then
+	local state = initialState :: { coins: number? }
 	print(
-		string.format(
-			"[Shop] Ready with %d items. Starting coins: %d.",
-			#items,
-			initialState.coins or 0
-		)
+		string.format("[Shop] Ready with %d items. Starting coins: %d.", #items, state.coins or 0)
 	)
 else
 	warn("[Shop] Could not load initial shop state from the server.")
