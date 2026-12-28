@@ -8,7 +8,7 @@ Follow these rules whenever you work in this Roblox repository.
 - If you are unsure about a Roblox API or tool behavior, say so instead of guessing.
 
 ## 2. Plan first, then wait for "go"
-- Before creating, editing, or deleting any file, present a short plan: what you will change, which files are involved, and how you will test it.
+- Before creating, editing, or deleting any file, follow Planning & Analysis (`.ai/skills/01-planning.md` and `.ai/skills/02-analysis.md`) and share a short plan: what changes, which files are involved, and how you will test it.
 - Wait for the user to reply **"go"** before making edits.
 - Reading files or answering questions does not require approval.
 
@@ -19,7 +19,7 @@ Follow these rules whenever you work in this Roblox repository.
 
 ## 4. Keep pure logic testable (`src/shared/logic/`)
 - Put game math, purchase validation, reward formulas, and rules in pure Luau modules inside `src/shared/logic/`.
-- Modules in `src/shared/logic/` must **never** call `game:GetService` or touch Roblox instances so Lune can unit-test them in milliseconds outside Roblox Studio.
+- Modules in `src/shared/logic/` must **never** call `game:GetService`, touch `workspace`, or call `Instance.new` so Lune can unit-test them in milliseconds outside Roblox Studio.
 - Add matching unit tests in `tests/*.spec.luau` covering both happy paths and exploit/edge cases.
 
 ## 5. Strict Luau and clean structure
@@ -27,10 +27,12 @@ Follow these rules whenever you work in this Roblox repository.
 - Keep tuning values (prices, limits, cooldowns) in shared catalog/config modules rather than scattering magic numbers.
 - Declare all `RemoteEvent` and `RemoteFunction` names in `src/shared/Remotes.luau`.
 - On the client, call `ReplicatedStorage:WaitForChild("Shared")` before requiring via the static `ReplicatedStorage.Shared.*` path so strict `luau-lsp` type checking keeps working.
+- Design player controls and UI for mobile/touch too (never require keyboard-only actions).
 - Use current task APIs (`task.wait`, `task.spawn`, `task.delay`) instead of deprecated globals (`wait`, `spawn`, `delay`).
 
-## 6. Run the guardrails before committing
+## 6. Run the guardrails — never bypass them
 - Run `lune run check` before every commit and never commit if any gate fails.
+- **Never** delete `--!strict`, skip or delete tests, or weaken lint rules just to make `lune run check` pass. Fix the root cause.
 - Format code with `stylua src tests .lune`.
 - When you edit `.ai/rules.md` or `.ai/skills/*.md`, run `lune run sync-ai` so all generated AI instruction files stay in sync.
 
@@ -38,9 +40,10 @@ Follow these rules whenever you work in this Roblox repository.
 - Work on short-lived branches (`feature/<name>`, `fix/<name>`, `chore/<name>`, `docs/<name>`), never directly on `main`.
 - Commit small working chunks with clear prefixes (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
 - Never add `Co-Authored-By` trailers unless the user explicitly asks for them.
-- Never commit Roblox Studio place files (`*.rbxl`, `*.rbxlx`) or secrets (API keys, tokens, webhook URLs).
+- Never commit Roblox Studio place files (`*.rbxl`, `*.rbxlx`) or secrets (API keys, tokens, webhook URLs, `.env`).
 - Always ask before pushing, opening pull requests, merging, deleting branches, or rewriting Git history.
 
-## 8. Session continuity
+## 8. SDLC workflow and session continuity
+- Follow the numbered skills in `.ai/skills/00-*` through `.ai/skills/06-*` so every task moves cleanly from onboarding/planning through testing and maintenance.
 - If `docs/HANDOFF.md` exists, read it at the start of a new chat to pick up where the last session stopped.
-- Before wrapping up a session, update `docs/HANDOFF.md` using `.ai/skills/session-handoff.md`.
+- Before wrapping up a session, update `docs/HANDOFF.md` using `.ai/skills/06-maintenance.md`.
