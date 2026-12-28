@@ -1,0 +1,18 @@
+# Roblox Studio place files and lock files (never commit binary places)
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Generated Rojo, LSP, and Selene artifacts
+sourcemap.json
+.luau-lsp/
+roblox.d.luau
+globalTypes.d.luau
+roblox.yml
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
