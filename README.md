@@ -18,7 +18,7 @@ AI coding assistants are fast at writing Roblox scripts — and just as fast at 
 Click **Use this template**, open the folder in your AI editor, and paste this:
 
 ```text
-Read .ai/skills/first-time-setup.md and help me set up this Roblox project step by step in plain English.
+Read .ai/skills/00-setup-new-game.md and help me set up this Roblox project step by step in plain English.
 ```
 
 Your AI assistant will check your environment, ask for your game's name (and whether to keep or remove the starter shop demo), run `lune run init`, verify all 7 guardrails, and help you connect Roblox Studio.

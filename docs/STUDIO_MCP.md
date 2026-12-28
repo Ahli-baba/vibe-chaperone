@@ -26,4 +26,4 @@ Even with Studio MCP enabled, always double-check these manually:
 ## Workspace Safety Rule
 Maps, terrain, lighting, and 3D models inside Roblox Studio's `Workspace` are **not** tracked by Git. Before asking an AI to modify or delete anything in `Workspace`, save or publish your place file first so you can undo any mistake.
 
-> For the AI-facing checklist used by agents, see `.ai/skills/studio-mcp-playtest.md`.
+> For the AI-facing checklist used by agents, see `.ai/skills/05-testing-and-integration.md`.
