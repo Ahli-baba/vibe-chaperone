@@ -4,6 +4,8 @@ Welcome to **vibe-chaperone**! This guide takes you from zero to a working, guar
 
 No Node.js, no Python, and no complicated frameworks required.
 
+> **Already have a Roblox Studio `.rbxl` game?** You do not have to start over. Paste *"Read `.ai/skills/00-adopt-existing-game.md` and help me bring my existing Studio game into Rojo safely"* into your AI assistant to migrate one system at a time without touching your Workspace maps.
+
 ## Prerequisites
 Install these first:
 1. **Git** — https://git-scm.com/downloads
@@ -63,8 +65,8 @@ Here is what each gate checks for you:
 1. **Gate 1 (`stylua`)** — keeps code formatting tidy and consistent.
 2. **Gate 2 (`selene`)** — catches common Roblox bugs and unused code in `src/` and `tests/`.
 3. **Gate 3 (`luau-lsp`)** — verifies strict `--!strict` types using your Rojo sourcemap.
-4. **Gate 4 (Architecture)** — ensures `src/shared/logic/` stays pure Luau (no `game:GetService`), every `.luau` file starts with `--!strict`, and no `.rbxl`/`.rbxlx` files are left in the repo.
-5. **Gate 5 (`sync-ai --check`)** — confirms your AI tool instruction files match `.ai/`.
+4. **Gate 4 (Architecture)** — ensures `src/shared/logic/` stays pure Luau (no `game:GetService`, `workspace`, `Instance.new`, or `script.Parent`), every `.luau` file starts with `--!strict`, `src/` avoids deprecated `wait`/`spawn`/`delay`, and no `.rbxl`/`.rbxlx`/`.env` files are left in the repo.
+5. **Gate 5 (`sync-ai --check`)** — validates all 8 SDLC skill schemas and confirms your AI tool instruction files match `.ai/`.
 6. **Gate 6 (`lune run test`)** — runs fast unit tests in `tests/` without opening Studio.
 7. **Gate 7 (`rojo build`)** — confirms your project builds cleanly into a Roblox place file.
 
@@ -87,5 +89,13 @@ Then open your place in Roblox Studio, click the **Rojo** plugin button, and cli
 3. Run `lune run check` before committing (or let the AI run it for you).
 4. Commit your working change on a short-lived branch (`feature/...` or `fix/...`).
 5. Playtest live in Roblox Studio when you're ready.
+
+Ready to add a new feature? Scaffold its config, pure logic, and unit tests in one command:
+
+```sh
+lune run new-mechanic DailyReward
+```
+
+To see the full 6-phase lifecycle (`Planning` → `Analysis` → `Design` → `Implementation` → `Testing & Integration` → `Maintenance`), read [docs/SDLC_WORKFLOW.md](SDLC_WORKFLOW.md).
 
 Want live AI-assisted playtesting inside Studio? Check out the optional [Studio MCP guide](STUDIO_MCP.md).
