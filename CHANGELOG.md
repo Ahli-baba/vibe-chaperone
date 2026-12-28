@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - Strengthened `.ai/rules.md` with mobile-first controls, `workspace`/`Instance.new` pure-logic boundaries, explicit never-bypass-guardrails rules, and `00`–`06` SDLC routing.
+- Moved `CONTRIBUTING.md` to `.github/CONTRIBUTING.md` and added a beginner **Project Layout (What You Actually Touch)** guide in `README.md` (PR #11).
 
 ## [0.1.0] - 2026-12-28
 
