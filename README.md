@@ -54,6 +54,18 @@ lune run check
 
 ---
 
+## Project Layout (What You Actually Touch)
+
+There are several config files in the root folder because Git, Rojo, Rokit, StyLua, Selene, Luau LSP, and AI editors auto-discover them there. **As a developer, you only ever work in 2–3 folders:**
+
+- **`src/`** — Your Roblox game code (`shared/`, `shared/logic/`, `server/`, `client/`)
+- **`tests/`** — Fast pure-Luau unit tests (`*.spec.luau`)
+- **`.ai/`** *(optional)* — Edit here only if you want to customize AI rules or skills, then run `lune run sync-ai`
+
+Everything else in the root (`rokit.toml`, `stylua.toml`, `selene.toml`, `.luaurc`, `default.project.json`, `AGENTS.md`, `CLAUDE.md`) is automatic plumbing you rarely need to open.
+
+---
+
 ## SDLC Workflow & Architecture at a Glance
 
 ```mermaid
@@ -199,6 +211,6 @@ Want a blank slate instead? Run `lune run init --name "My Game" --clean`.
 - [docs/SDLC_WORKFLOW.md](docs/SDLC_WORKFLOW.md) — 6-phase SDLC skill matrix & IMRaD design rationale
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Rojo mapping, 7 gates, `sync-ai` schema validation, and `new-mechanic` scaffold
 - [docs/STUDIO_MCP.md](docs/STUDIO_MCP.md) — optional Level 2 live playtesting with Roblox Studio MCP
-- [CONTRIBUTING.md](CONTRIBUTING.md) — branch workflow, commit style, and guardrail rules
+- [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) — branch workflow, commit style, and guardrail rules
 - [CHANGELOG.md](CHANGELOG.md) — release notes (`v0.1.0` → `v0.2.0`)
 - [LICENSE](LICENSE) — MIT License
