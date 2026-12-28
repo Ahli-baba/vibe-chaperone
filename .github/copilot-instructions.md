@@ -52,17 +52,17 @@ Follow these rules whenever you work in this Roblox repository.
 - If `docs/HANDOFF.md` exists, read it at the start of a new chat to pick up where the last session stopped.
 - Before wrapping up a session, update `docs/HANDOFF.md` using `.ai/skills/06-maintenance.md`.
 
-## Modular Skills
+## SDLC Skill Routing
 
-Read the matching skill file before starting one of these workflows:
+Follow the Software Development Life Cycle (SDLC) in order. Read the matching skill file before starting a phase:
 
-| Skill | File | When to use |
-| --- | --- | --- |
-| Adopt Existing Studio Game | `.ai/skills/00-adopt-existing-game.md` | Safely bring an existing Roblox Studio .rbxl place into Rojo and vibe-chaperone without losing Workspace maps. |
-| Setup New Game | `.ai/skills/00-setup-new-game.md` | Guide a beginner through installing tools, naming a new project, and running their first guardrail check. |
-| Planning & MVP Scoping | `.ai/skills/01-planning.md` | Turn a game idea or feature request into a small, buildable vertical slice and wait for approval. |
-| Requirements & Threat Analysis | `.ai/skills/02-analysis.md` | Inspect existing code and separate server authority, client intent, exploit risks, and platform constraints before designing. |
-| System & Module Design | `.ai/skills/03-design.md` | Define strict module boundaries, config tuning, pure-logic APIs, remote contracts, and DataStore schemas before coding. |
-| Vertical-Slice Implementation | `.ai/skills/04-implementation.md` | Build a planned mechanic in strict server-authoritative order with unit tests and small commits. |
-| Testing, Security Review & Integration | `.ai/skills/05-testing-and-integration.md` | Verify automated guardrails, review the branch diff for exploits, playtest in Studio, and ship via PR + CI. |
-| Maintenance, Debugging & Handoff | `.ai/skills/06-maintenance.md` | Fix bugs with regression tests first, keep docs/HANDOFF.md current between chats, and manage releases safely. |
+| Phase | Skill | File | When to use (Triggers) | Exit Gate |
+| --- | --- | --- | --- | --- |
+| Entry B — Onboarding (Existing Game) | Adopt Existing Studio Game | `.ai/skills/00-adopt-existing-game.md` | "existing game", "migrate .rbxl", "already have a Studio place" | Backup saved, scripts mapped cleanly via `default.project.json` without touching Workspace, and `lune run check` passes. |
+| Entry A — Onboarding (New Game) | Setup New Game | `.ai/skills/00-setup-new-game.md` | "set up this project", "first-time setup", "new game from template" | `lune run doctor` and `lune run check` both pass (7/7 gates), and Rojo is ready to connect. |
+| 1 — Planning | Planning & MVP Scoping | `.ai/skills/01-planning.md` | "new feature", "plan this game", "build an obby/shop/system", "start a milestone" | User approves a short vertical-slice plan ("go") and a feature/fix branch is created from `main`. |
+| 2 — Analysis | Requirements & Threat Analysis | `.ai/skills/02-analysis.md` | "before designing a mechanic", "check exploit risks", "analyze requirements" | Written server-vs-client authority split, exploit edge-case list, and persistence/mobile constraints. |
+| 3 — Design | System & Module Design | `.ai/skills/03-design.md` | "design the modules", "plan data structures", "add remotes or DataStores" | Clear module map with pure `src/shared/logic/` signatures, shared config values, and remote/DataStore contracts. |
+| 4 — Implementation | Vertical-Slice Implementation | `.ai/skills/04-implementation.md` | "implement the plan", "write the code", "add a new mechanic" | Code built in small commits, formatted with `stylua`, and `lune run check` passes all 7 gates. |
+| 5 — Testing & Integration | Testing, Security Review & Integration | `.ai/skills/05-testing-and-integration.md` | "test this feature", "review before PR", "playtest in Studio", "ship PR" | `lune run check` passes 7/7, diff security review is clean, Studio playtest done, and Ubuntu + Windows CI pass on the PR. |
+| 6 — Maintenance | Maintenance, Debugging & Handoff | `.ai/skills/06-maintenance.md` | "fix a bug", "handoff", "end session", "cut a release", "upgrade tools" | Bug has a passing regression test (with `lune run check` green), or `docs/HANDOFF.md` / `CHANGELOG.md` is updated and committed. |
